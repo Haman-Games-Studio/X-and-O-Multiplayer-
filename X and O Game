@@ -1,0 +1,281 @@
+!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>X&O Pro Game mit Münzen, VIP & Events</title>
+<style>
+  /* --- Grundstyles --- */
+  body {
+    margin:0; padding:0; background:#121212; color:#eee; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  #container {
+    max-width: 700px; margin: auto; padding: 10px;
+  }
+  h1, h2, h3 {
+    text-align:center;
+  }
+  button {
+    padding: 10px 15px; margin: 5px; border-radius: 6px; border:none;
+    background:#2979ff; color:#fff; cursor:pointer;
+    font-weight:600;
+    user-select:none;
+    transition: background-color 0.3s ease;
+  }
+  button:hover {
+    background:#1c54b2;
+  }
+  button:disabled {
+    background:#555;
+    cursor: default;
+  }
+  #menu, #game, #shop, #chat, #vip, #events, #ads, #luckwheel {
+    margin-top:20px; padding:15px; border-radius: 8px; background:#1e1e1e;
+  }
+  #board {
+    display: grid;
+    margin: 20px auto;
+    background:#000;
+    border-radius:10px;
+    box-shadow: 0 0 12px #2979ff;
+  }
+  .cell {
+    border: 1px solid #444;
+    font-size: 2rem;
+    text-align: center;
+    line-height: 50px;
+    user-select: none;
+    cursor: pointer;
+    background:#222;
+    transition: background-color 0.3s ease;
+  }
+  .cell:hover:not(.disabled) {
+    background:#3a3a3a;
+  }
+  .disabled {
+    cursor: default;
+    color:#555;
+  }
+  .vip-border {
+    border: 3px solid gold !important;
+  }
+  #status {
+    text-align: center;
+    margin-top: 10px;
+    min-height: 24px;
+  }
+  #chatBox {
+    height: 140px;
+    overflow-y: auto;
+    background:#111;
+    padding: 8px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    color:#afa;
+  }
+  #chatInput {
+    width: calc(100% - 90px);
+    padding: 8px;
+    border-radius: 6px;
+    border:none;
+    background:#222;
+    color:#eee;
+    font-size: 1rem;
+  }
+  #chatSendBtn {
+    width: 70px;
+    margin-left: 10px;
+    border-radius: 6px;
+  }
+  #skinsList, #eventItemsList {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  .skin-item, .event-item {
+    background:#222;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    user-select:none;
+    transition: background-color 0.3s ease;
+    border: 2px solid transparent;
+    text-align:center;
+    font-size: 0.9rem;
+    min-width: 70px;
+  }
+  .skin-item:hover, .event-item:hover {
+    background:#3a3a3a;
+  }
+  .skin-item.selected, .event-item.selected {
+    border-color: #2979ff;
+  }
+  #coinsDisplay {
+    font-weight: 700;
+    font-size: 1.1rem;
+    text-align: center;
+    margin-top: 10px;
+  }
+  #adOverlay {
+    position: fixed;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.85);
+    color:#fff;
+    display: flex;
+    justify-content:center;
+    align-items:center;
+    font-size: 1.8rem;
+    z-index: 9999;
+    display:none;
+    user-select:none;
+    flex-direction: column;
+  }
+  #adOverlay button {
+    margin-top: 20px;
+  }
+  #luckwheelCanvas {
+    background:#000;
+    border-radius: 50%;
+    display: block;
+    margin: 20px auto;
+    box-shadow: 0 0 15px #2979ff;
+  }
+  @media (max-width: 600px) {
+    #board .cell {
+      font-size: 1.2rem;
+      line-height: 40px;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="container">
+  <h1>X&O Pro Game mit Münzen, VIP & Events</h1>
+
+  <nav id="menu">
+    <button id="btnPlay">Spiel starten</button>
+    <button id="btnShop">Shop öffnen</button>
+    <button id="btnChat">Chat öffnen</button>
+    <button id="btnVIP">VIP-Bereich</button>
+    <button id="btnEvents">Events</button>
+    <button id="btnLuckwheel">Glückrad</button>
+  </nav>
+
+  <section id="game" style="display:none;">
+    <div id="board"></div>
+    <div id="status"></div>
+    <button id="btnBackMenu">Zurück zum Menü</button>
+  </section>
+
+  <section id="shop" style="display:none;">
+    <h2>Shop</h2>
+    <div id="coinsDisplay">Münzen: 0</div>
+    <div>
+      <h3>Kauf Münzpakete</h3>
+      <div id="coinPackages"></div>
+    </div>
+    <button id="btnBackShop">Zurück zum Menü</button>
+  </section>
+
+  <section id="chat" style="display:none;">
+    <h2>Hilfs-Chat</h2>
+    <div id="chatBox"></div>
+    <input id="chatInput" placeholder="Frag die Hilfs-KI..." autocomplete="off" />
+    <button id="chatSendBtn">Senden</button>
+    <button id="btnBackChat">Zurück zum Menü</button>
+  </section>
+
+  <section id="vip" style="display:none;">
+    <h2>VIP Bereich</h2>
+    <p>VIP-Mitglieder erhalten besondere Skins, Rahmen und ein werbefreies Spielerlebnis.</p>
+    <div id="vipStatus"></div>
+    <button id="btnBuyVIP">VIP für 2,99€ kaufen</button>
+    <button id="btnBackVIP">Zurück zum Menü</button>
+  </section>
+
+  <section id="events" style="display:none;">
+    <h2>Aktuelle Events</h2>
+    <div id="eventItemsList"></div>
+    <button id="btnBackEvents">Zurück zum Menü</button>
+  </section>
+
+  <section id="luckwheel" style="display:none;">
+    <h2>Glückrad</h2>
+    <canvas id="luckwheelCanvas" width="300" height="300"></canvas>
+    <button id="btnSpinWheel">Drehen (100 Münzen)</button>
+    <div id="luckwheelResult"></div>
+    <button id="btnBackLuckwheel">Zurück zum Menü</button>
+  </section>
+</div>
+
+<div id="adOverlay">
+  <div>Werbung läuft...</div>
+  <button id="btnCloseAd">Werbung schließen</button>
+</div>
+
+<script>
+(() => {
+  // --- Variablen ---
+  const boardDiv = document.getElementById('board');
+  const statusDiv = document.getElementById('status');
+  const chatBox = document.getElementById('chatBox');
+  const chatInput = document.getElementById('chatInput');
+  const chatSendBtn = document.getElementById('chatSendBtn');
+  const coinsDisplay = document.getElementById('coinsDisplay');
+  const coinPackagesDiv = document.getElementById('coinPackages');
+  const eventItemsList = document.getElementById('eventItemsList');
+  const luckwheelCanvas = document.getElementById('luckwheelCanvas');
+  const luckwheelResult = document.getElementById('luckwheelResult');
+  const adOverlay = document.getElementById('adOverlay');
+  const btnCloseAd = document.getElementById('btnCloseAd');
+  const vipStatusDiv = document.getElementById('vipStatus');
+
+  let boardSize = 3;  // Default
+  let board = [];
+  let currentPlayer = '⚽'; // Spieler Symbol - Fußbälle statt X
+  let otherPlayer = '🅾️'; // Gegner Symbol - O Variante
+  let gameActive = false;
+  let coins = Number(localStorage.getItem('coins')) || 500;
+  let vipActive = localStorage.getItem('vipActive') === 'true';
+  let adFree = localStorage.getItem('adFree') === 'true';
+
+  let adCounter = Number(localStorage.getItem('adCounter')) || 0;
+
+  // Münzpakete (6 Pakete)
+  const coinPackages = [
+    {id:1, name: "100 Münzen", amount:100, price:"0,99€", payPalLink:"https://paypal.me/deinlink/1"},
+    {id:2, name: "500 Münzen", amount:500, price:"3,99€", payPalLink:"https://paypal.me/deinlink/2"},
+    {id:3, name: "1000 Münzen", amount:1000, price:"6,99€", payPalLink:"https://paypal.me/deinlink/3"},
+    {id:4, name: "1500 Münzen", amount:1500, price:"9,99€", payPalLink:"https://paypal.me/deinlink/4"},
+    {id:5, name: "2000 Münzen", amount:2000, price:"12,99€", payPalLink:"https://paypal.me/deinlink/5"},
+    {id:6, name: "5000 Münzen", amount:5000, price:"24,99€", payPalLink:"https://paypal.me/deinlink/6"},
+  ];
+
+  // Skins (Beispiele, keine Copyrights)
+  const skins = [
+    {id:1, name:"Standard Fußball", icon:"⚽", vipOnly:false, unlockDate:new Date("2025-08-01")},
+    {id:2, name:"Basketball", icon:"🏀", vipOnly:false, unlockDate:new Date("2025-08-08")},
+    {id:3, name:"Boxhandschuh", icon:"🥊", vipOnly:true, unlockDate:new Date("2025-08-15")},
+    {id:4, name:"Buchstabe A", icon:"🅰️", vipOnly:false, unlockDate:new Date("2025-08-22")},
+    {id:5, name:"Buchstabe B", icon:"🅱️", vipOnly:true, unlockDate:new Date("2025-08-29")},
+    {id:6, name:"Blauer Kreis", icon:"🔵", vipOnly:false, unlockDate:new Date("2025-09-05")},
+ const weeklyUpdates = [
+  {week:1, date: new Date("2025-08-01"), items:[
+    {id:1, name:"Standard Fußball", icon:"⚽", vipOnly:false},
+    {id:2, name:"Basketball", icon:"🏀", vipOnly:false},
+    {id:3, name:"Boxhandschuh", icon:"🥊", vipOnly:true},
+  ]},
+  {week:2, date: new Date("2025-08-08"), items:[
+    {id:4, name:"Buchstabe A", icon:"🅰️", vipOnly:false},
+    {id:5, name:"Buchstabe B", icon:"🅱️", vipOnly:true},
+    {id:6, name:"Blauer Kreis", icon:"🔵", vipOnly:false},
+  ]},
+  // ... bis Woche 52
+  {week:52, date: new Date("2026-07-24"), items:[
+    {id:154, name:"Goldene Krone", icon:"👑", vipOnly:true},
+    {id:155, name:"Sternenlogo", icon:"⭐", vipOnly:false},
+    {id:156, name:"Feuerball", icon:"🔥", vipOnly:true},
+  ]}
+];
+
